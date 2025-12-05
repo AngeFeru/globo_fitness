@@ -2,6 +2,10 @@ import 'dart:async';
 
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../features/weather/data/datasources/weather_remote_datasource.dart';
+import '../../features/weather/data/repositories/weather_repository_impl.dart';
+import '../../features/weather/domain/repositories/weather_repository.dart';
+import '../../features/weather/domain/usecases/get_weather_usecase.dart';
 import '../network/dio_client.dart';
 
 /// Service Locator - Inyección de Dependencias
@@ -83,12 +87,13 @@ Future<void> setupDependencies() async {
   getIt.registerSingleton<DioClient>(dioClient);
 
   // ==================== Data Sources ====================
-  // Los registraremos cuando migremos cada feature
 
-  // Ejemplo de cómo se registrará Weather data source:
-  // getIt.registerLazySingleton<WeatherRemoteDataSource>(
-  //   () => WeatherRemoteDataSourceImpl(getIt<DioClient>()),
-  // );
+  // Weather Remote Data Source
+  // Lazy Singleton: Se crea solo cuando se necesita por primera vez
+  // Una sola instancia porque no necesitamos múltiples clientes API
+  getIt.registerLazySingleton<WeatherRemoteDataSource>(
+    () => WeatherRemoteDataSourceImpl(getIt<DioClient>()),
+  );
 
   // Ejemplo de cómo se registrará Training local data source:
   // getIt.registerLazySingleton<SessionLocalDataSource>(
@@ -96,12 +101,13 @@ Future<void> setupDependencies() async {
   // );
 
   // ==================== Repositories ====================
-  // Los registraremos cuando migremos cada feature
 
-  // Ejemplo de cómo se registrará Weather repository:
-  // getIt.registerLazySingleton<WeatherRepository>(
-  //   () => WeatherRepositoryImpl(getIt<WeatherRemoteDataSource>()),
-  // );
+  // Weather Repository
+  // Lazy Singleton: Una sola instancia del repository
+  // Nota: Registramos la interfaz (WeatherRepository) con la implementación
+  getIt.registerLazySingleton<WeatherRepository>(
+    () => WeatherRepositoryImpl(getIt<WeatherRemoteDataSource>()),
+  );
 
   // Ejemplo de cómo se registrará Training repository:
   // getIt.registerLazySingleton<SessionRepository>(
@@ -109,17 +115,13 @@ Future<void> setupDependencies() async {
   // );
 
   // ==================== Use Cases ====================
-  // Los registraremos cuando migremos cada feature
 
-  // Ejemplo de cómo se registrará BMI use case:
-  // getIt.registerFactory<CalculateBmiUseCase>(
-  //   () => CalculateBmiUseCase(),
-  // );
-
-  // Ejemplo de cómo se registrará Weather use case:
-  // getIt.registerFactory<GetWeatherUseCase>(
-  //   () => GetWeatherUseCase(getIt<WeatherRepository>()),
-  // );
+  // Weather Use Case
+  // Factory: Nueva instancia cada vez (lightweight, sin estado)
+  // Los use cases son stateless, no necesitamos singleton
+  getIt.registerFactory<GetWeatherUseCase>(
+    () => GetWeatherUseCase(getIt<WeatherRepository>()),
+  );
 
   // Ejemplo de cómo se registrará Training use cases:
   // getIt.registerFactory<GetSessionsUseCase>(

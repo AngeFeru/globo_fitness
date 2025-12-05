@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/bmi/presentation/screens/bmi_screen.dart';
 import '../../features/home/presentation/screens/intro_screen.dart';
+import '../../features/weather/presentation/screens/weather_screen.dart';
 import 'route_names.dart';
 
 /// App Router - Configuración de navegación
@@ -74,12 +75,8 @@ final appRouter = GoRouter(
       path: RouteNames.weather,
       name: 'weather',
       builder: (context, state) {
-        // Placeholder - reemplazaremos con WeatherScreen
-        return const _PlaceholderScreen(
-          title: 'Weather',
-          message: 'Weather screen coming soon...',
-          icon: Icons.wb_sunny,
-        );
+        // Weather Screen - Ya migrado a Clean Architecture con API!
+        return const WeatherScreen();
       },
     ),
 
